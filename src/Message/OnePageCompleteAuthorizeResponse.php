@@ -46,6 +46,9 @@ class OnePageCompleteAuthorizeResponse extends StatusResponse
      */
     public function isCancelled(): bool
     {
+        if (parent::isCancelled()) {
+            return true;
+        }
         if (!$this->hasSuccessfulStatusCode()) {
             return false;
         }

@@ -28,8 +28,6 @@ class StatusResponse extends AbstractResponse
     {
         return isset($this->data->statusSuccess->success->code)
             && $this->data->statusSuccess->success->code === 'SUCCESS';
-
-        return true;
     }
 
     /**
@@ -62,7 +60,7 @@ class StatusResponse extends AbstractResponse
             return false;
         }
 
-        return true;
+        return in_array($authorizationStatus, ['NEW', 'STARTED', 'PENDING'], true);
     }
 
     /**

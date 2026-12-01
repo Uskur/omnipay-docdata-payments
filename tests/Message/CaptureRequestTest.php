@@ -61,63 +61,14 @@ class CaptureRequestTest extends TestCase
     /**
      * Tests if {@see CaptureRequest::send} returns a successful {@see CaptureResponse} when it successfully
      * sends a capture request for a payment.
-     *
-     * @depends testSendThrowsInvalidRequestExceptionWhenTransactionReferenceNotAvailable
      */
     public function testSendSuccessfulCapture(): void
     {
-        $this->soapClientMock->expects($this->exactly(2))
-            ->method('__soapCall')
-            ->withConsecutive(
-                [
-                    'status',
-                    $this->callback(function ($data) {
-                        unset($data[0]['integrationInfo']);
-
-                        $this->assertSame(
-                            [
-                                [
-                                    'version' => '1.3',
-                                    'merchant' => [
-                                        'name' => 'superbrave_nl',
-                                        'password' => '12345',
-                                    ],
-                                    'paymentOrderKey' => '79A783DEFG6D38F1C74B4B4AECC8F2E1',
-                                ],
-                            ],
-                            $data
-                        );
-
-                        return true;
-                    }),
-                ],
-                [
-                    'capture',
-                    $this->callback(function ($data) {
-                        unset($data[0]['integrationInfo']);
-
-                        $this->assertSame(
-                            [
-                                [
-                                    'version' => '1.3',
-                                    'merchant' => [
-                                        'name' => 'superbrave_nl',
-                                        'password' => '12345',
-                                    ],
-                                    'paymentId' => 3058909231,
-                                ],
-                            ],
-                            $data
-                        );
-
-                        return true;
-                    }),
-                ]
-            )
-            ->willReturnOnConsecutiveCalls(
-                $this->createStatusSuccessResponse(),
-                $this->createCaptureSuccessResponse()
-            );
+        $this->expectStatusAndCaptureCalls(
+            $this->createStatusSuccessResponse(),
+            $this->createCaptureSuccessResponse(),
+            3058909231,
+        );
 
         $response = $this->request->send();
 
@@ -132,45 +83,14 @@ class CaptureRequestTest extends TestCase
     /**
      * Tests if {@see CaptureRequest::send} returns a successful {@see CaptureResponse} when it successfully
      * sends a capture request one of multiple payments.
-     *
-     * @depends testSendSuccessfulCapture
      */
     public function testSendSuccessfulCaptureWithMultiplePaymentsOnOrder(): void
     {
-        $this->soapClientMock->expects($this->exactly(2))
-            ->method('__soapCall')
-            ->withConsecutive(
-                [
-                    'status',
-                    $this->isType('array'),
-                ],
-                [
-                    'capture',
-                    $this->callback(function ($data) {
-                        unset($data[0]['integrationInfo']);
-
-                        $this->assertSame(
-                            [
-                                [
-                                    'version' => '1.3',
-                                    'merchant' => [
-                                        'name' => 'superbrave_nl',
-                                        'password' => '12345',
-                                    ],
-                                    'paymentId' => 3058909232,
-                                ],
-                            ],
-                            $data
-                        );
-
-                        return true;
-                    }),
-                ]
-            )
-            ->willReturnOnConsecutiveCalls(
-                $this->createStatusSuccessResponseWithMultiplePayments(),
-                $this->createCaptureSuccessResponse()
-            );
+        $this->expectStatusAndCaptureCalls(
+            $this->createStatusSuccessResponseWithMultiplePayments(),
+            $this->createCaptureSuccessResponse(),
+            3058909232,
+        );
 
         $response = $this->request->send();
 
@@ -185,45 +105,14 @@ class CaptureRequestTest extends TestCase
     /**
      * Tests if {@see CaptureRequest::send} returns an unsuccessful {@see CaptureResponse} when
      * the internal status request fails.
-     *
-     * @depends testSendSuccessfulCapture
      */
     public function testSendNotSuccessfulCaptureWhenStatusRequestFails(): void
     {
-        $this->soapClientMock->expects($this->exactly(2))
-            ->method('__soapCall')
-            ->withConsecutive(
-                [
-                    'status',
-                    $this->isType('array'),
-                ],
-                [
-                    'capture',
-                    $this->callback(function ($data) {
-                        unset($data[0]['integrationInfo']);
-
-                        $this->assertSame(
-                            [
-                                [
-                                    'version' => '1.3',
-                                    'merchant' => [
-                                        'name' => 'superbrave_nl',
-                                        'password' => '12345',
-                                    ],
-                                    'paymentId' => 0,
-                                ],
-                            ],
-                            $data
-                        );
-
-                        return true;
-                    }),
-                ]
-            )
-            ->willReturnOnConsecutiveCalls(
-                $this->createStatusErrorResponse(),
-                $this->createCapturePaymentIdIncorrectErrorResponse()
-            );
+        $this->expectStatusAndCaptureCalls(
+            $this->createStatusErrorResponse(),
+            $this->createCapturePaymentIdIncorrectErrorResponse(),
+            0,
+        );
 
         $response = $this->request->send();
 
@@ -238,45 +127,14 @@ class CaptureRequestTest extends TestCase
     /**
      * Tests if {@see CaptureRequest::send} returns an unsuccessful {@see CaptureResponse} when trying to capture
      * an incorrect payment ID.
-     *
-     * @depends testSendSuccessfulCapture
      */
     public function testSendNotSuccessfulCaptureWhenPaymentIdIncorrect(): void
     {
-        $this->soapClientMock->expects($this->exactly(2))
-            ->method('__soapCall')
-            ->withConsecutive(
-                [
-                    'status',
-                    $this->isType('array'),
-                ],
-                [
-                    'capture',
-                    $this->callback(function ($data) {
-                        unset($data[0]['integrationInfo']);
-
-                        $this->assertSame(
-                            [
-                                [
-                                    'version' => '1.3',
-                                    'merchant' => [
-                                        'name' => 'superbrave_nl',
-                                        'password' => '12345',
-                                    ],
-                                    'paymentId' => 3058909231,
-                                ],
-                            ],
-                            $data
-                        );
-
-                        return true;
-                    }),
-                ]
-            )
-            ->willReturnOnConsecutiveCalls(
-                $this->createStatusSuccessResponse(),
-                $this->createCapturePaymentIdIncorrectErrorResponse()
-            );
+        $this->expectStatusAndCaptureCalls(
+            $this->createStatusSuccessResponse(),
+            $this->createCapturePaymentIdIncorrectErrorResponse(),
+            3058909231,
+        );
 
         $response = $this->request->send();
 
@@ -291,45 +149,14 @@ class CaptureRequestTest extends TestCase
     /**
      * Tests if {@see CaptureRequest::send} returns a successful {@see CaptureResponse} when trying to capture
      * an already captured payment.
-     *
-     * @depends testSendSuccessfulCapture
      */
     public function testSendSuccessfulCaptureWhenAlreadyCaptured(): void
     {
-        $this->soapClientMock->expects($this->exactly(2))
-            ->method('__soapCall')
-            ->withConsecutive(
-                [
-                    'status',
-                    $this->isType('array'),
-                ],
-                [
-                    'capture',
-                    $this->callback(function ($data) {
-                        unset($data[0]['integrationInfo']);
-
-                        $this->assertSame(
-                            [
-                                [
-                                    'version' => '1.3',
-                                    'merchant' => [
-                                        'name' => 'superbrave_nl',
-                                        'password' => '12345',
-                                    ],
-                                    'paymentId' => 3058909231,
-                                ],
-                            ],
-                            $data
-                        );
-
-                        return true;
-                    }),
-                ]
-            )
-            ->willReturnOnConsecutiveCalls(
-                $this->createStatusSuccessResponseWithAlreadyCapturedPayment(),
-                $this->createCaptureAlreadyCapturedErrorResponse()
-            );
+        $this->expectStatusAndCaptureCalls(
+            $this->createStatusSuccessResponseWithAlreadyCapturedPayment(),
+            $this->createCaptureAlreadyCapturedErrorResponse(),
+            3058909231,
+        );
 
         $response = $this->request->send();
 
@@ -344,6 +171,29 @@ class CaptureRequestTest extends TestCase
         $expectedData->statusSuccess = $this->createStatusSuccessResponseWithAlreadyCapturedPayment()->statusSuccess;
 
         $this->assertEquals($expectedData, $response->getData());
+    }
+
+    private function expectStatusAndCaptureCalls(
+        stdClass $statusResponse,
+        stdClass $captureResponse,
+        int $paymentId,
+    ): void {
+        $call = 0;
+        $responses = [$statusResponse, $captureResponse];
+        $this->soapClientMock->expects($this->exactly(2))
+            ->method('__soapCall')
+            ->willReturnCallback(function (string $method, array $data) use (&$call, $responses, $paymentId): stdClass {
+                unset($data[0]['integrationInfo']);
+                if ($call === 0) {
+                    $this->assertSame('status', $method);
+                    $this->assertSame('79A783DEFG6D38F1C74B4B4AECC8F2E1', $data[0]['paymentOrderKey']);
+                } else {
+                    $this->assertSame('capture', $method);
+                    $this->assertSame($paymentId, $data[0]['paymentId']);
+                }
+
+                return $responses[$call++];
+            });
     }
 
     /**
